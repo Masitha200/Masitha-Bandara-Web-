@@ -3,7 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { getLesson } from "@/lib/content";
+import { getSeries } from "@/lib/content";
+import { syncSeriesLessons } from "@/lib/youtube";
 import {
   clearAdminSessionCookie,
   clearFailedAttempts,
@@ -76,8 +77,15 @@ export async function saveLessonNotes(
     return { ok: false, error: "Your admin session expired. Sign in again." };
   }
 
-  const data = getLesson(input.seriesSlug, input.lessonSlug);
-  if (!data) return { ok: false, error: "That lesson does not exist." };
+  const baseSeries = getSeries(input.seriesSlug);
+  const syncedSeries = baseSeries ? await syncSeriesLessons(baseSeries) : undefined;
+  const syncedLesson = syncedSeries?.lessons.find(
+    (l) => l.slug === input.lessonSlug,
+  );
+  if (!syncedSeries || !syncedLesson) {
+    return { ok: false, error: "That lesson does not exist." };
+  }
+  const data = { series: syncedSeries, lesson: syncedLesson };
 
   const prefix = noteAssetPrefix();
   const blocks = parseNoteBlocks(input.blocks, prefix);
