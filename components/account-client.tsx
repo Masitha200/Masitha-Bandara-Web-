@@ -121,17 +121,30 @@ export function AccountClient({ supabaseUrl, supabaseKey }: AccountClientProps) 
   if (user) {
     const fullName =
       (user.user_metadata?.full_name as string | undefined) ||
+      (user.user_metadata?.name as string | undefined) ||
       user.email?.split("@")[0] ||
       "Student";
+    const avatarUrl =
+      (user.user_metadata?.avatar_url as string | undefined) ||
+      (user.user_metadata?.picture as string | undefined);
 
     return (
       <div className="space-y-6">
         <div className="card p-6 md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="grid h-14 w-14 place-items-center rounded-2xl bg-rust/15 font-display text-[24px] text-rust">
-                {fullName.slice(0, 1).toUpperCase()}
-              </div>
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={fullName}
+                  referrerPolicy="no-referrer"
+                  className="h-16 w-16 rounded-2xl object-cover ring-2 ring-rust/30"
+                />
+              ) : (
+                <div className="grid h-16 w-16 place-items-center rounded-2xl bg-rust/15 font-display text-[26px] text-rust ring-2 ring-rust/20">
+                  {fullName.slice(0, 1).toUpperCase()}
+                </div>
+              )}
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   Student Profile
