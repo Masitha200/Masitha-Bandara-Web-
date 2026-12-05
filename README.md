@@ -159,8 +159,9 @@ the form component is isolated in `components/contact-form.tsx`.
 ## 7. Deploy
 
 Any host that runs Next.js works (Vercel is the simplest). Set the same
-environment variables in the host dashboard. `NEXT_PUBLIC_SITE_URL` is used for
-canonical URLs, Open Graph, `sitemap.xml` and `robots.txt`.
+environment variables in the host dashboard. The public origin
+(`https://masithabandara.vercel.app`) is used for canonical URLs, Open Graph,
+`sitemap.xml` and `robots.txt`.
 
 ---
 

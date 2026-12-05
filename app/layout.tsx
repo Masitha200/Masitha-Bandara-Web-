@@ -31,8 +31,7 @@ const sinhala = Noto_Sans_Sinhala({
   display: "swap",
 });
 
-const baseUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.vercel.app";
+const baseUrl = "https://masithabandara.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
