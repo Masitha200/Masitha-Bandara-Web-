@@ -43,7 +43,7 @@ export const site = {
   tagline: "Deep tech, simple widihata.",
   description:
     "Video series on machine learning, Python, modern web engineering and computer science — in Sinhala and English. Watch on YouTube, go deeper here.",
-  email: "hello@masithabandara.com",
+  email: "masitha084tha@gmail.com",
   youtubeHandle: "@MasithaBandara-m1d",
   youtubeUrl: "https://www.youtube.com/@MasithaBandara-m1d",
   education: {
