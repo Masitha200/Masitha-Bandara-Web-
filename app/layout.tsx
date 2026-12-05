@@ -44,6 +44,9 @@ export const metadata: Metadata = {
   applicationName: site.name,
   authors: [{ name: site.name, url: baseUrl }],
   creator: site.name,
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   keywords: [
     "Masitha Bandara",
     "advanced IT",
@@ -105,6 +108,14 @@ const websiteSchema = {
   description: site.description,
   inLanguage: "en",
   author: { "@type": "Person", name: site.name },
+  potentialAction: {
+    "@type": "SearchAction",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: `${baseUrl}/series?search={search_term_string}`,
+    },
+    "query-input": "required name=search_term_string",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

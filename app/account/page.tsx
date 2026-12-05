@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Account",
   description: "Sign in or create your student profile.",
   alternates: { canonical: "/account" },
+  robots: { index: false, follow: false },
 };
 
 export default function AccountPage() {

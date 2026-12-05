@@ -66,9 +66,60 @@ export default async function LessonPage({ params }: Props) {
   const next = parent.lessons[lessonIndex + 1];
   const number = String(lesson.number).padStart(2, "0");
   const notes = await getLessonNotes(`${parent.slug}/${lesson.slug}`);
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.com";
+  const pageUrl = `${baseUrl}/series/${parent.slug}/${lesson.slug}`;
+  const videoSchema = lesson.videoId
+    ? {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: lesson.title,
+        description: lesson.summary,
+        thumbnailUrl: `https://i.ytimg.com/vi/${lesson.videoId}/hqdefault.jpg`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${lesson.videoId}`,
+        uploadDate: lesson.published,
+        publisher: {
+          "@type": "Person",
+          name: site.name,
+          url: baseUrl,
+        },
+      }
+    : null;
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Series",
+        item: `${baseUrl}/series`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: parent.title,
+        item: `${baseUrl}/series/${parent.slug}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: lesson.title,
+        item: pageUrl,
+      },
+    ],
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            videoSchema ? [videoSchema, breadcrumbSchema] : [breadcrumbSchema],
+          ),
+        }}
+      />
       <ReadingProgress />
       <article className="shell pt-8 md:pt-10">
       <nav

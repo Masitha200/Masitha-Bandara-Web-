@@ -53,9 +53,52 @@ export default async function SeriesDetailPage({ params }: Props) {
 
   const index = series.findIndex((entry) => entry.slug === item.slug);
   const related = series.filter((entry) => entry.slug !== item.slug).slice(0, 3);
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.com";
+  const courseSchema = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: item.title,
+    description: item.description,
+    provider: {
+      "@type": "Person",
+      name: site.name,
+      url: baseUrl,
+    },
+    educationalLevel: item.level,
+    inLanguage: ["en", "si"],
+    hasCourseInstance: {
+      "@type": "CourseInstance",
+      courseMode: "online",
+    },
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Series",
+        item: `${baseUrl}/series`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: item.title,
+        item: `${baseUrl}/series/${item.slug}`,
+      },
+    ],
+  };
 
   return (
     <article>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([courseSchema, breadcrumbSchema]),
+        }}
+      />
       <section className="shell pt-8 md:pt-10">
         <nav
           aria-label="Breadcrumb"

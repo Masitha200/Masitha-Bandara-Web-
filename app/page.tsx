@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,6 +16,20 @@ import { VideoCard } from "@/components/video-card";
 import { formatDate } from "@/lib/format";
 import { getAllSyncedSeries, getChannelStats, getLatestVideos } from "@/lib/youtube";
 import { resources, site } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: "Free Machine Learning, Python and Computer Science Lessons",
+  description:
+    "Learn machine learning, Python, web development and computer science through free Sinhala and English video lessons, code examples and downloadable resources.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Masitha Bandara | Advanced IT Lessons",
+    description:
+      "Free machine learning, Python and computer science lessons in Sinhala and English.",
+    type: "website",
+    url: "/",
+  },
+};
 
 const topics = [
   "Machine learning",
