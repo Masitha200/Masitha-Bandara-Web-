@@ -16,7 +16,7 @@ echo Keep this window open while you use the site.
 echo Close this window to stop the server.
 echo.
 
-start "" /B cmd /c "timeout /t 4 /nobreak >nul & explorer http://localhost:3000"
+start "" /B powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 4; Start-Process 'http://localhost:3000'"
 
 call npm run dev
 exit /b 0
