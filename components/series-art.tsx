@@ -11,6 +11,29 @@ type SeriesArtProps = {
 };
 
 export function SeriesArt({ series, index, className = "" }: SeriesArtProps) {
+  const firstVideoId = series.lessons[0]?.videoId;
+
+  if (firstVideoId) {
+    return (
+      <div
+        className={`relative overflow-hidden bg-paper-2 ${className}`}
+        aria-hidden="true"
+      >
+        <img
+          src={`https://i.ytimg.com/vi/${firstVideoId}/hqdefault.jpg`}
+          alt={series.title}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          loading="lazy"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
+        <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-white/85">
+          <span>Series {String(index + 1).padStart(2, "0")}</span>
+          <span>{series.lessons.length} lessons</span>
+        </div>
+      </div>
+    );
+  }
+
   const mark = marks[series.slug] ?? series.title.slice(0, 2);
 
   return (

@@ -513,12 +513,24 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <p
+            <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 right-6 select-none font-display text-[16rem] leading-none text-white/[0.04]"
+              className="pointer-events-none absolute inset-y-0 right-0 w-full overflow-hidden md:w-[46%]"
             >
-              MB
-            </p>
+              <img
+                src="/images/masitha-bandara.jpg"
+                alt=""
+                className="h-full w-full object-cover object-top opacity-40 mix-blend-luminosity md:opacity-55"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#15161a] via-[#15161a]/65 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#15161a] via-transparent to-[#15161a]/50" />
+              <div className="absolute bottom-6 right-6 flex items-center gap-2 rounded-full border border-white/15 bg-[#15161a]/80 px-3 py-1.5 backdrop-blur-sm">
+                <YouTube className="h-4 w-4 text-[#ff0033]" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/80">
+                  YouTube
+                </span>
+              </div>
+            </div>
           </div>
         </Reveal>
       </section>
