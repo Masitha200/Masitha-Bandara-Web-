@@ -4,6 +4,13 @@ cd /d "%~dp0"
 
 title Masitha Bandara - Local Website
 
+rem If the site is already running, just open it.
+powershell -NoProfile -Command "try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', 3000); $c.Close(); exit 0 } catch { exit 1 }"
+if not errorlevel 1 (
+  start "" "http://localhost:3000"
+  exit /b 0
+)
+
 if not exist "node_modules\" (
   echo Installing dependencies. This only happens once...
   call npm install
