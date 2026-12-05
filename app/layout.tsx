@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Newsreader, Noto_Sans_Sinhala } from "next/font/google";
+import { Inter, JetBrains_Mono, Noto_Sans_Sinhala, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -11,9 +11,8 @@ const inter = Inter({
   display: "swap",
 });
 
-const newsreader = Newsreader({
-  weight: ["400", "500", "600"],
-  style: ["normal"],
+const plusJakarta = Plus_Jakarta_Sans({
+  weight: ["500", "600", "700"],
   subsets: ["latin"],
   variable: "--font-newsreader",
   display: "swap",
@@ -114,7 +113,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${newsreader.variable} ${jetbrains.variable} ${sinhala.variable} h-full`}
+      className={`${inter.variable} ${plusJakarta.variable} ${jetbrains.variable} ${sinhala.variable} h-full`}
     >
       <body className="flex min-h-dvh flex-col bg-paper text-ink antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
