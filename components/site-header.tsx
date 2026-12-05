@@ -12,7 +12,6 @@ const nav = [
   { href: "/resources", label: "Resources" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
-  { href: "/account", label: "Account" },
 ];
 
 export function SiteHeader() {
@@ -76,6 +75,18 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <Link
+            href="/account"
+            className="hidden rounded-full px-3 py-1.5 text-[13px] text-muted transition-colors hover:text-ink sm:inline-flex"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/account?mode=signup"
+            className="btn btn-outline btn-sm hidden sm:inline-flex"
+          >
+            Sign up
+          </Link>
           <a
             href={site.youtubeUrl}
             target="_blank"
