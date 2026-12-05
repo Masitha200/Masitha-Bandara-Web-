@@ -13,7 +13,8 @@ import { CodeBlock } from "@/components/code-block";
 import { LessonComplete } from "@/components/lesson-list";
 import { LessonNotes } from "@/components/lesson-notes";
 import { getLessonNotes } from "@/lib/notes-server";
-import { getLesson, series, site } from "@/lib/content";
+import { getLesson, getSeries, series, site } from "@/lib/content";
+import { syncSeriesLessons } from "@/lib/youtube";
 
 type Props = PageProps<"/series/[slug]/[lesson]">;
 
@@ -52,11 +53,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LessonPage({ params }: Props) {
   const { slug, lesson: lessonSlug } = await params;
-  const data = getLesson(slug, lessonSlug);
+  const baseSeries = getSeries(slug);
+  if (!baseSeries) notFound();
 
-  if (!data) notFound();
+  const parent = await syncSeriesLessons(baseSeries);
+  const lessonIndex = parent.lessons.findIndex((l) => l.slug === lessonSlug);
+  if (lessonIndex === -1) notFound();
 
-  const { series: parent, lesson, prev, next } = data;
+  const lesson = parent.lessons[lessonIndex];
+  const prev = parent.lessons[lessonIndex - 1];
+  const next = parent.lessons[lessonIndex + 1];
   const number = String(lesson.number).padStart(2, "0");
   const notes = await getLessonNotes(`${parent.slug}/${lesson.slug}`);
 

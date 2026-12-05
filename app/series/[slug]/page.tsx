@@ -7,6 +7,7 @@ import { SeriesArt } from "@/components/series-art";
 import { SeriesCard } from "@/components/series-card";
 import { getSeries, series, site } from "@/lib/content";
 import { totalDurationLabel } from "@/lib/format";
+import { syncSeriesLessons } from "@/lib/youtube";
 
 type Props = PageProps<"/series/[slug]">;
 
@@ -44,9 +45,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SeriesDetailPage({ params }: Props) {
   const { slug } = await params;
-  const item = getSeries(slug);
+  const baseItem = getSeries(slug);
 
-  if (!item) notFound();
+  if (!baseItem) notFound();
+
+  const item = await syncSeriesLessons(baseItem);
 
   const index = series.findIndex((entry) => entry.slug === item.slug);
   const related = series.filter((entry) => entry.slug !== item.slug).slice(0, 3);

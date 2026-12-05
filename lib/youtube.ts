@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { series } from "@/lib/content";
+import { series, type Lesson, type Series } from "@/lib/content";
 
 export type Video = {
   id: string;
@@ -129,13 +129,7 @@ async function fetchFromApi(channelId: string, limit: number): Promise<Video[]> 
     });
 }
 
-async function fetchFromRss(channelId: string, limit: number): Promise<Video[]> {
-  const response = await fetch(
-    `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-  );
-  if (!response.ok) return [];
-
-  const xml = await response.text();
+function parseRssXml(xml: string, limit: number): Video[] {
   const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(
     (match) => match[1],
   );
@@ -165,11 +159,20 @@ async function fetchFromRss(channelId: string, limit: number): Promise<Video[]> 
   });
 }
 
+async function fetchFromRss(channelId: string, limit: number): Promise<Video[]> {
+  const response = await fetch(
+    `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
+  );
+  if (!response.ok) return [];
+
+  return parseRssXml(await response.text(), limit);
+}
+
 export async function getLatestVideos(
   limit = 6,
 ): Promise<{ videos: Video[]; live: boolean }> {
   "use cache";
-  cacheLife("hours");
+  cacheLife({ revalidate: 300 });
 
   try {
     const channelId = await resolveChannelId();
@@ -191,4 +194,63 @@ export async function getLatestVideos(
   }
 
   return { videos: libraryVideos().slice(0, limit), live: false };
+}
+
+function slugifyTitle(title: string, fallbackId: string): string {
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return slug || `video-${fallbackId}`;
+}
+
+export async function getPlaylistVideos(playlistId: string): Promise<Video[]> {
+  "use cache";
+  cacheLife({ revalidate: 300 });
+
+  try {
+    const response = await fetch(
+      `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`,
+    );
+    if (!response.ok) return [];
+    return parseRssXml(await response.text(), 50);
+  } catch {
+    return [];
+  }
+}
+
+export async function syncSeriesLessons(item: Series): Promise<Series> {
+  if (!item.playlistId) return item;
+
+  const playlistVideos = await getPlaylistVideos(item.playlistId);
+  if (playlistVideos.length === 0) return item;
+
+  const knownIds = new Set(
+    item.lessons.map((lesson) => lesson.videoId).filter(Boolean),
+  );
+
+  // Append newly uploaded playlist videos in chronological order.
+  const newLessons: Lesson[] = playlistVideos
+    .filter((video) => !knownIds.has(video.id))
+    .reverse()
+    .map((video, idx) => ({
+      slug: slugifyTitle(video.title, video.id),
+      number: item.lessons.length + idx + 1,
+      title: video.title,
+      summary:
+        video.description?.split("\n")[0]?.slice(0, 180) ||
+        "New lesson from the YouTube playlist.",
+      duration: "Video",
+      takeaways: ["Watch the full lesson on YouTube."],
+      videoId: video.id,
+      published: video.published,
+    }));
+
+  if (newLessons.length === 0) return item;
+
+  return {
+    ...item,
+    lessons: [...item.lessons, ...newLessons],
+  };
 }
