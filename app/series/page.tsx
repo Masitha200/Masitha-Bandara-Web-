@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SeriesExplorer } from "@/components/series-explorer";
-import { categories, series } from "@/lib/content";
+import { categories } from "@/lib/content";
+import { getAllSyncedSeries } from "@/lib/youtube";
 
 export const metadata: Metadata = {
   title: "Video series",
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/series" },
 };
 
-export default function SeriesPage() {
+export default async function SeriesPage() {
+  const syncedSeries = await getAllSyncedSeries();
   return (
     <>
       <section className="shell pb-10 pt-12 md:pt-16">
@@ -28,7 +30,7 @@ export default function SeriesPage() {
       </section>
 
       <section className="shell pb-20">
-        <SeriesExplorer items={series} categories={categories} />
+        <SeriesExplorer items={syncedSeries} categories={categories} />
       </section>
     </>
   );

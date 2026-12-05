@@ -13,8 +13,8 @@ import { SectionHeading } from "@/components/section-heading";
 import { SeriesCard } from "@/components/series-card";
 import { VideoCard } from "@/components/video-card";
 import { formatDate } from "@/lib/format";
-import { getLatestVideos } from "@/lib/youtube";
-import { resources, series, site, totalLessons } from "@/lib/content";
+import { getAllSyncedSeries, getLatestVideos } from "@/lib/youtube";
+import { resources, site } from "@/lib/content";
 
 const topics = [
   "Machine learning",
@@ -41,19 +41,25 @@ const method = [
   },
 ];
 
-const stats = [
-  { value: String(totalLessons), label: "Episodes published" },
-  { value: String(series.length), label: "Active series" },
-  { value: "2", label: "Languages, one goal" },
-];
-
 export default async function HomePage() {
-  const { videos, live } = await getLatestVideos(3);
-  const featured = series.filter((item) => item.featured);
-  const others = series.filter((item) => !item.featured);
+  const [{ videos, live }, syncedSeries] = await Promise.all([
+    getLatestVideos(3),
+    getAllSyncedSeries(),
+  ]);
+  const syncedTotalLessons = syncedSeries.reduce(
+    (sum, item) => sum + item.lessons.length,
+    0,
+  );
+  const stats = [
+    { value: String(syncedTotalLessons), label: "Episodes published" },
+    { value: String(syncedSeries.length), label: "Active series" },
+    { value: "2", label: "Languages, one goal" },
+  ];
+  const featured = syncedSeries.filter((item) => item.featured);
+  const others = syncedSeries.filter((item) => !item.featured);
   const hasSmallerSeries = featured.length > 1 || others.length > 0;
   const heroVideo = videos[0];
-  const leadSeries = featured[0] ?? series[0];
+  const leadSeries = featured[0] ?? syncedSeries[0];
 
   return (
     <>
@@ -259,7 +265,7 @@ export default async function HomePage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 xl:grid-cols-2">
               {featured.slice(1).map((item, index) => (
                 <Reveal key={item.slug} delay={80 * (index + 1)}>
-                  <SeriesCard series={item} index={series.indexOf(item)} />
+                  <SeriesCard series={item} index={syncedSeries.indexOf(item)} />
                 </Reveal>
               ))}
             </div>
@@ -270,7 +276,7 @@ export default async function HomePage() {
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {others.map((item, index) => (
               <Reveal key={item.slug} delay={60 * index}>
-                <SeriesCard series={item} index={series.indexOf(item)} />
+                <SeriesCard series={item} index={syncedSeries.indexOf(item)} />
               </Reveal>
             ))}
           </div>

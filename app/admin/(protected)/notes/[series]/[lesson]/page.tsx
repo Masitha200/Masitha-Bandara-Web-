@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, BookOpen } from "@/components/icons";
 import { NoteEditor } from "@/components/admin/note-editor";
-import { getLesson } from "@/lib/content";
+import { getLesson, getSeries } from "@/lib/content";
 import { getLessonNotes } from "@/lib/notes-server";
+import { syncSeriesLessons } from "@/lib/youtube";
 
 type Props = {
   params: Promise<{ series: string; lesson: string }>;
@@ -23,9 +24,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AdminNoteEditorPage({ params }: Props) {
   const { series: seriesSlug, lesson: lessonSlug } = await params;
-  const data = getLesson(seriesSlug, lessonSlug);
+  const baseSeries = getSeries(seriesSlug);
+  if (!baseSeries) notFound();
 
-  if (!data) notFound();
+  const syncedSeries = await syncSeriesLessons(baseSeries);
+  const syncedLesson = syncedSeries.lessons.find((l) => l.slug === lessonSlug);
+  if (!syncedLesson) notFound();
+
+  const data = { series: syncedSeries, lesson: syncedLesson };
 
   const lessonKey = `${data.series.slug}/${data.lesson.slug}`;
   const notes = await getLessonNotes(lessonKey);

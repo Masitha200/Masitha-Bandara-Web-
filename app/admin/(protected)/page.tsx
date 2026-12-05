@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, FileText, Plus } from "@/components/icons";
 import { getLessonNoteSummaries } from "@/lib/notes-server";
-import { series, totalLessons } from "@/lib/content";
+import { getAllSyncedSeries } from "@/lib/youtube";
 
 export const instant = false;
 
 export const metadata: Metadata = { title: "Notes" };
 
 export default async function AdminNotesPage() {
+  const syncedSeries = await getAllSyncedSeries();
+  const syncedTotalLessons = syncedSeries.reduce(
+    (sum, item) => sum + item.lessons.length,
+    0,
+  );
   const summaries = await getLessonNoteSummaries();
   const lessonsWithNotes = Object.values(summaries).filter(
     (count) => count > 0,
@@ -39,7 +44,7 @@ export default async function AdminNotesPage() {
 
       <dl className="mt-8 grid max-w-xl grid-cols-3 gap-4 border-y border-line py-5">
         {[
-          { label: "Lessons", value: String(totalLessons) },
+          { label: "Lessons", value: String(syncedTotalLessons) },
           { label: "Lessons with notes", value: String(lessonsWithNotes) },
           { label: "Note blocks", value: String(totalBlocks) },
         ].map((stat) => (
@@ -56,7 +61,7 @@ export default async function AdminNotesPage() {
       </dl>
 
       <div className="mt-10 space-y-10">
-        {series.map((item) => (
+        {syncedSeries.map((item) => (
           <section key={item.slug}>
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
               <div>

@@ -8,6 +8,7 @@ export type Video = {
   published: string;
   thumbnail?: string;
   description?: string;
+  duration?: string;
   demo: boolean;
 };
 
@@ -205,9 +206,99 @@ function slugifyTitle(title: string, fallbackId: string): string {
   return slug || `video-${fallbackId}`;
 }
 
+function formatIsoDuration(iso: string): string | undefined {
+  const match = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  if (!match) return undefined;
+  const hours = Number(match[1] ?? 0);
+  const minutes = Number(match[2] ?? 0);
+  const seconds = Number(match[3] ?? 0);
+  const totalMinutes = hours * 60 + minutes;
+  return `${totalMinutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+async function fetchPlaylistFromApi(
+  playlistId: string,
+  apiKey: string,
+): Promise<Video[]> {
+  const listUrl = new URL("https://www.googleapis.com/youtube/v3/playlistItems");
+  listUrl.searchParams.set("part", "snippet,contentDetails");
+  listUrl.searchParams.set("playlistId", playlistId);
+  listUrl.searchParams.set("maxResults", "50");
+  listUrl.searchParams.set("key", apiKey);
+
+  const listRes = await fetch(listUrl);
+  if (!listRes.ok) return [];
+
+  const listData = (await listRes.json()) as {
+    items?: Array<{
+      contentDetails?: { videoId?: string; videoPublishedAt?: string };
+      snippet?: {
+        title?: string;
+        description?: string;
+        publishedAt?: string;
+        thumbnails?: { high?: { url?: string }; medium?: { url?: string } };
+      };
+    }>;
+  };
+
+  const items = (listData.items ?? []).filter((i) => i.contentDetails?.videoId);
+  if (items.length === 0) return [];
+
+  const ids = items.map((i) => i.contentDetails!.videoId!).join(",");
+  const videosUrl = new URL("https://www.googleapis.com/youtube/v3/videos");
+  videosUrl.searchParams.set("part", "contentDetails");
+  videosUrl.searchParams.set("id", ids);
+  videosUrl.searchParams.set("key", apiKey);
+
+  const durations = new Map<string, string>();
+  const videosRes = await fetch(videosUrl);
+  if (videosRes.ok) {
+    const videosData = (await videosRes.json()) as {
+      items?: Array<{ id?: string; contentDetails?: { duration?: string } }>;
+    };
+    for (const v of videosData.items ?? []) {
+      const formatted = v.contentDetails?.duration
+        ? formatIsoDuration(v.contentDetails.duration)
+        : undefined;
+      if (v.id && formatted) durations.set(v.id, formatted);
+    }
+  }
+
+  return items.map((item) => {
+    const id = item.contentDetails!.videoId!;
+    const snippet = item.snippet ?? {};
+    return {
+      id,
+      title: snippet.title ?? "Untitled video",
+      url: `https://www.youtube.com/watch?v=${id}`,
+      published:
+        item.contentDetails?.videoPublishedAt ??
+        snippet.publishedAt ??
+        new Date().toISOString(),
+      thumbnail:
+        snippet.thumbnails?.high?.url ??
+        snippet.thumbnails?.medium?.url ??
+        `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      description: snippet.description,
+      duration: durations.get(id),
+      demo: false,
+    } satisfies Video;
+  });
+}
+
 export async function getPlaylistVideos(playlistId: string): Promise<Video[]> {
   "use cache";
   cacheLife({ revalidate: 300 });
+
+  const apiKey = process.env.YOUTUBE_API_KEY?.trim();
+  if (apiKey) {
+    try {
+      const fromApi = await fetchPlaylistFromApi(playlistId, apiKey);
+      if (fromApi.length > 0) return fromApi;
+    } catch {
+      // Fall back to RSS if API fails.
+    }
+  }
 
   try {
     const response = await fetch(
@@ -241,7 +332,7 @@ export async function syncSeriesLessons(item: Series): Promise<Series> {
       summary:
         video.description?.split("\n")[0]?.slice(0, 180) ||
         "New lesson from the YouTube playlist.",
-      duration: "Video",
+      duration: video.duration ?? "Video",
       takeaways: ["Watch the full lesson on YouTube."],
       videoId: video.id,
       published: video.published,
@@ -253,4 +344,8 @@ export async function syncSeriesLessons(item: Series): Promise<Series> {
     ...item,
     lessons: [...item.lessons, ...newLessons],
   };
+}
+
+export async function getAllSyncedSeries(): Promise<Series[]> {
+  return Promise.all(series.map((item) => syncSeriesLessons(item)));
 }
