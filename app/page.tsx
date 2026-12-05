@@ -18,14 +18,16 @@ import { getAllSyncedSeries, getChannelStats, getLatestVideos } from "@/lib/yout
 import { resources, site } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Free Machine Learning, Python and Computer Science Lessons",
+  title: {
+    absolute: "Masitha Bandara | Machine Learning, Python & IT in Sinhala",
+  },
   description:
-    "Learn machine learning, Python, web development and computer science through free Sinhala and English video lessons, code examples and downloadable resources.",
+    "Masitha Bandara teaches machine learning, Python, web development and computer science through free Sinhala and English lessons, code examples and downloadable resources.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Masitha Bandara | Advanced IT Lessons",
+    title: "Masitha Bandara | Machine Learning, Python & IT in Sinhala",
     description:
-      "Free machine learning, Python and computer science lessons in Sinhala and English.",
+      "Masitha Bandara teaches machine learning, Python and computer science through free Sinhala and English lessons.",
     type: "website",
     url: "/",
   },
