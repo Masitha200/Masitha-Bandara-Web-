@@ -360,12 +360,24 @@ export async function getChannelStats(): Promise<{
   if (!apiKey) return null;
 
   try {
-    const channelId = await resolveChannelId();
-    if (!channelId) return null;
+    const explicitId = process.env.YOUTUBE_CHANNEL_ID?.trim();
+    const handle = (process.env.YOUTUBE_HANDLE ?? "")
+      .trim()
+      .replace(/^@/, "")
+      .replace(/^https?:\/\/(www\.)?youtube\.com\/@?/i, "")
+      .replace(/\/.*$/, "");
 
     const url = new URL("https://www.googleapis.com/youtube/v3/channels");
     url.searchParams.set("part", "statistics");
-    url.searchParams.set("id", channelId);
+    if (explicitId) {
+      url.searchParams.set("id", explicitId);
+    } else if (handle) {
+      url.searchParams.set("forHandle", handle);
+    } else {
+      const channelId = await resolveChannelId();
+      if (!channelId) return null;
+      url.searchParams.set("id", channelId);
+    }
     url.searchParams.set("key", apiKey);
 
     const res = await fetch(url);
