@@ -287,8 +287,8 @@
 
 .card-hover:hover {
   transform: translateY(-3px);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--rust) 45%, var(--line-strong));
+  box-shadow: var(--shadow-lift), 0 0 0 1px color-mix(in srgb, var(--rust) 14%, transparent);
 }
 
 .pill {

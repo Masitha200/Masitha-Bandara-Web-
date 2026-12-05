@@ -13,7 +13,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { SeriesCard } from "@/components/series-card";
 import { VideoCard } from "@/components/video-card";
 import { formatDate } from "@/lib/format";
-import { getAllSyncedSeries, getLatestVideos } from "@/lib/youtube";
+import { getAllSyncedSeries, getChannelStats, getLatestVideos } from "@/lib/youtube";
 import { resources, site } from "@/lib/content";
 
 const topics = [
@@ -42,9 +42,10 @@ const method = [
 ];
 
 export default async function HomePage() {
-  const [{ videos, live }, syncedSeries] = await Promise.all([
+  const [{ videos, live }, syncedSeries, channelStats] = await Promise.all([
     getLatestVideos(3),
     getAllSyncedSeries(),
+    getChannelStats(),
   ]);
   const syncedTotalLessons = syncedSeries.reduce(
     (sum, item) => sum + item.lessons.length,
@@ -65,12 +66,21 @@ export default async function HomePage() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-rust/10 blur-3xl" />
         <div className="shell grid gap-14 pb-16 pt-12 md:pt-16 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-12 lg:pb-24">
           <div>
-            <p className="eyebrow">
-              <span className="tick" />
-              New series · Machine Learning
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="eyebrow">
+                <span className="tick" />
+                New series · Machine Learning
+              </p>
+              {channelStats?.subscribers && (
+                <span className="pill border-rust/30 bg-rust/10 text-rust">
+                  <YouTube className="h-3 w-3" />
+                  {channelStats.subscribers} subscribers
+                </span>
+              )}
+            </div>
 
             <h1 className="mt-5 text-[clamp(2.9rem,2rem+4.6vw,5.4rem)] leading-[0.94] tracking-[-0.035em]">
               Learn how it
@@ -151,6 +161,12 @@ export default async function HomePage() {
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
+
+                <div className="pointer-events-none absolute inset-0 grid place-items-center">
+                  <span className="grid h-14 w-14 place-items-center rounded-full border border-white/30 bg-black/45 text-white backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 group-hover:bg-rust">
+                    <Play className="ml-0.5 h-5 w-5" />
+                  </span>
+                </div>
 
                 <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/85">
                   <span className="rounded-full border border-white/25 bg-black/25 px-2.5 py-1 backdrop-blur-sm">

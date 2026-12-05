@@ -349,3 +349,42 @@ export async function syncSeriesLessons(item: Series): Promise<Series> {
 export async function getAllSyncedSeries(): Promise<Series[]> {
   return Promise.all(series.map((item) => syncSeriesLessons(item)));
 }
+
+export async function getChannelStats(): Promise<{
+  subscribers?: string;
+} | null> {
+  "use cache";
+  cacheLife({ revalidate: 300 });
+
+  const apiKey = process.env.YOUTUBE_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  try {
+    const channelId = await resolveChannelId();
+    if (!channelId) return null;
+
+    const url = new URL("https://www.googleapis.com/youtube/v3/channels");
+    url.searchParams.set("part", "statistics");
+    url.searchParams.set("id", channelId);
+    url.searchParams.set("key", apiKey);
+
+    const res = await fetch(url);
+    if (!res.ok) return null;
+
+    const data = (await res.json()) as {
+      items?: Array<{ statistics?: { subscriberCount?: string } }>;
+    };
+    const raw = data.items?.[0]?.statistics?.subscriberCount;
+    if (!raw) return null;
+
+    const count = Number(raw);
+    if (Number.isNaN(count)) return null;
+
+    const formatted =
+      count >= 1000 ? `${(count / 1000).toFixed(1).replace(/\.0$/, "")}K` : String(count);
+
+    return { subscribers: formatted };
+  } catch {
+    return null;
+  }
+}

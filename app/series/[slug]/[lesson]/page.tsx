@@ -12,6 +12,7 @@ import {
 import { CodeBlock } from "@/components/code-block";
 import { LessonComplete } from "@/components/lesson-list";
 import { LessonNotes } from "@/components/lesson-notes";
+import { ReadingProgress } from "@/components/reading-progress";
 import { getLessonNotes } from "@/lib/notes-server";
 import { getLesson, getSeries, series, site } from "@/lib/content";
 import { syncSeriesLessons } from "@/lib/youtube";
@@ -67,7 +68,9 @@ export default async function LessonPage({ params }: Props) {
   const notes = await getLessonNotes(`${parent.slug}/${lesson.slug}`);
 
   return (
-    <article className="shell pt-8 md:pt-10">
+    <>
+      <ReadingProgress />
+      <article className="shell pt-8 md:pt-10">
       <nav
         aria-label="Breadcrumb"
         className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
@@ -347,5 +350,6 @@ export default async function LessonPage({ params }: Props) {
         </aside>
       </div>
     </article>
+    </>
   );
 }
