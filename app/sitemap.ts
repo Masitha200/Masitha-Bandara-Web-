@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { series } from "@/lib/content";
 
 const baseUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.com";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [

@@ -122,7 +122,7 @@ export default function OpengraphImage() {
             color: "#6b675e",
           }}
         >
-          <span>masithabandara.com</span>
+          <span>masithabandara.vercel.app</span>
           <span>SINHALA + ENGLISH</span>
         </div>
       </div>

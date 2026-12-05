@@ -54,7 +54,7 @@ export default async function SeriesDetailPage({ params }: Props) {
   const index = series.findIndex((entry) => entry.slug === item.slug);
   const related = series.filter((entry) => entry.slug !== item.slug).slice(0, 3);
   const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.com";
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.vercel.app";
   const courseSchema = {
     "@context": "https://schema.org",
     "@type": "Course",

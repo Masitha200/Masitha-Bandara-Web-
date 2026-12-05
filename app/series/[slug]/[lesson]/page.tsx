@@ -67,7 +67,7 @@ export default async function LessonPage({ params }: Props) {
   const number = String(lesson.number).padStart(2, "0");
   const notes = await getLessonNotes(`${parent.slug}/${lesson.slug}`);
   const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.com";
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://masithabandara.vercel.app";
   const pageUrl = `${baseUrl}/series/${parent.slug}/${lesson.slug}`;
   const videoSchema = lesson.videoId
     ? {
