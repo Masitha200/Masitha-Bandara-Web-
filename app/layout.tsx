@@ -44,9 +44,11 @@ export const metadata: Metadata = {
   applicationName: site.name,
   authors: [{ name: site.name, url: baseUrl }],
   creator: site.name,
-  verification: process.env.GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
-    : undefined,
+  verification: {
+    google:
+      process.env.GOOGLE_SITE_VERIFICATION ??
+      "YfemsE8oWOHgztOMZhXp3tVXa79I2PNkZV2Ci4zXRFc",
+  },
   keywords: [
     "Masitha Bandara",
     "advanced IT",
