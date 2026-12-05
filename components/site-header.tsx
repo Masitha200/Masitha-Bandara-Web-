@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createClient, type User } from "@supabase/supabase-js";
 import { ArrowUpRight, Close, Menu, YouTube } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { site } from "@/lib/content";
@@ -14,9 +15,31 @@ const nav = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  supabaseUrl?: string;
+  supabaseKey?: string;
+};
+
+export function SiteHeader({ supabaseUrl = "", supabaseKey = "" }: SiteHeaderProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+
+  const supabase = useMemo(() => {
+    if (!supabaseUrl || !supabaseKey) return null;
+    return createClient(supabaseUrl, supabaseKey);
+  }, [supabaseUrl, supabaseKey]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }) => setUser(data.user ?? null));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, [supabase]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -75,18 +98,58 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link
-            href="/account"
-            className="hidden rounded-full px-3 py-1.5 text-[13px] text-muted transition-colors hover:text-ink sm:inline-flex"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/account?mode=signup"
-            className="btn btn-outline btn-sm hidden sm:inline-flex"
-          >
-            Sign up
-          </Link>
+          {user ? (
+            <Link
+              href="/account"
+              className="hidden items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-[13px] transition-colors hover:border-rust sm:inline-flex"
+            >
+              {(user.user_metadata?.avatar_url as string | undefined) ||
+              (user.user_metadata?.picture as string | undefined) ? (
+                <img
+                  src={
+                    (user.user_metadata?.avatar_url as string | undefined) ||
+                    (user.user_metadata?.picture as string | undefined)
+                  }
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="h-6 w-6 rounded-full object-cover"
+                />
+              ) : (
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-rust/15 font-mono text-[11px] font-semibold text-rust">
+                  {(
+                    (user.user_metadata?.full_name as string | undefined) ||
+                    user.email ||
+                    "S"
+                  )
+                    .slice(0, 1)
+                    .toUpperCase()}
+                </span>
+              )}
+              <span className="max-w-[7rem] truncate font-medium">
+                {(
+                  (user.user_metadata?.full_name as string | undefined) ||
+                  (user.user_metadata?.name as string | undefined) ||
+                  user.email?.split("@")[0] ||
+                  "Profile"
+                ).split(" ")[0]}
+              </span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/account"
+                className="hidden rounded-full px-3 py-1.5 text-[13px] text-muted transition-colors hover:text-ink sm:inline-flex"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/account?mode=signup"
+                className="btn btn-outline btn-sm hidden sm:inline-flex"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
           <a
             href={site.youtubeUrl}
             target="_blank"

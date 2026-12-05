@@ -123,7 +123,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader
+          supabaseUrl={process.env.SUPABASE_URL?.trim() ?? ""}
+          supabaseKey={process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ?? ""}
+        />
         <main id="main" className="flex-1">
           {children}
         </main>
