@@ -62,6 +62,24 @@ async function resolveChannelId(): Promise<string | null> {
 
   if (!handle) return null;
 
+  const apiKey = process.env.YOUTUBE_API_KEY?.trim();
+  if (apiKey) {
+    try {
+      const apiUrl = new URL("https://www.googleapis.com/youtube/v3/channels");
+      apiUrl.searchParams.set("part", "id");
+      apiUrl.searchParams.set("forHandle", handle);
+      apiUrl.searchParams.set("key", apiKey);
+      const res = await fetch(apiUrl);
+      if (res.ok) {
+        const data = (await res.json()) as { items?: Array<{ id?: string }> };
+        const id = data.items?.[0]?.id;
+        if (id) return id;
+      }
+    } catch {
+      // Fall through to HTML lookup.
+    }
+  }
+
   try {
     const response = await fetch(`https://www.youtube.com/@${handle}`, {
       headers: {
