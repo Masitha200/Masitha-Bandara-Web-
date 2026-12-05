@@ -84,6 +84,18 @@ export function AccountClient({ supabaseUrl, supabaseKey }: AccountClientProps) 
     }
   }
 
+  async function handleGoogleLogin() {
+    if (!supabase) return;
+    setError(null);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/account`,
+      },
+    });
+    if (oauthError) setError(oauthError.message);
+  }
+
   async function handleSignOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -278,6 +290,22 @@ export function AccountClient({ supabaseUrl, supabaseKey }: AccountClientProps) 
             : mode === "login"
               ? "Sign in"
               : "Create account"}
+        </button>
+
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-line" />
+          <span className="mx-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+            or
+          </span>
+          <div className="flex-grow border-t border-line" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          className="btn btn-outline w-full justify-center"
+        >
+          Continue with Google
         </button>
       </form>
     </div>
