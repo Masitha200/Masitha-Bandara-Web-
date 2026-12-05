@@ -75,10 +75,17 @@ export default async function HomePage() {
                 New series · Machine Learning
               </p>
               {channelStats?.subscribers && (
-                <span className="pill border-rust/30 bg-rust/10 text-rust">
-                  <YouTube className="h-3 w-3" />
-                  {channelStats.subscribers} subscribers
-                </span>
+                <a
+                  href={site.youtubeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="pill border-rust/40 bg-rust/15 px-3 py-1 text-ink transition-colors hover:border-rust hover:bg-rust/25"
+                >
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff0033]" />
+                  <YouTube className="h-3.5 w-3.5 text-[#ff0033]" />
+                  <span className="font-semibold">{channelStats.subscribers}</span>
+                  <span className="text-muted">subscribers</span>
+                </a>
               )}
             </div>
 
