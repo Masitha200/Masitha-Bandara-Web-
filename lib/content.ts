@@ -57,7 +57,10 @@ export const site = {
       href: "https://www.youtube.com/@MasithaBandara-m1d",
     },
     { label: "GitHub", href: "https://github.com/Masitha200" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/masithabandara" },
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/in/masitha-bandara-4ba615277/",
+    },
     { label: "X", href: "https://x.com/masithabandara" },
   ],
 };
