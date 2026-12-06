@@ -8,7 +8,7 @@ type ContactFormProps = {
 };
 
 const fieldClass =
-  "w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-muted/60 focus:border-ink";
+  "w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-base text-ink outline-none transition-colors placeholder:text-muted/60 focus:border-ink sm:text-[15px]";
 
 const labelClass =
   "mb-1.5 block font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted";
@@ -68,7 +68,7 @@ export function ContactForm({ email }: ContactFormProps) {
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <a
           href={`mailto:${email}`}
-          className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm transition-colors hover:border-ink"
+          className="inline-flex max-w-full items-center gap-2 break-all rounded-full border border-line px-3.5 py-2 text-sm transition-colors hover:border-ink sm:break-normal"
         >
           <Mail className="h-4 w-4 text-rust" />
           {email}
@@ -76,7 +76,7 @@ export function ContactForm({ email }: ContactFormProps) {
         <button
           type="button"
           onClick={copyEmail}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-ink hover:text-ink"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-ink hover:text-ink"
           aria-label="Copy email address"
         >
           {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}

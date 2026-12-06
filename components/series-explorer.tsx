@@ -42,7 +42,7 @@ export function SeriesExplorer({ items, categories }: SeriesExplorerProps) {
               type="button"
               onClick={() => setActive(category)}
               aria-pressed={active === category}
-              className={`rounded-full border px-3.5 py-1.5 text-[12.5px] transition-colors ${
+              className={`min-h-11 rounded-full border px-4 py-2 text-[12.5px] transition-colors ${
                 active === category
                   ? "border-ink bg-ink text-paper"
                   : "border-line text-muted hover:border-line-strong hover:text-ink"

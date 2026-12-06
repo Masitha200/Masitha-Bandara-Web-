@@ -132,7 +132,7 @@ export function LessonList({ seriesSlug, lessons }: LessonListProps) {
           <button
             type="button"
             onClick={reset}
-            className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted underline-offset-4 transition-colors hover:text-rust hover:underline"
+            className="inline-flex min-h-11 items-center px-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted underline-offset-4 transition-colors hover:text-rust hover:underline lg:min-h-0 lg:px-0"
           >
             Reset progress
           </button>
@@ -171,7 +171,7 @@ export function LessonList({ seriesSlug, lessons }: LessonListProps) {
                     ? `Mark "${lesson.title}" as not complete`
                     : `Mark "${lesson.title}" as complete`
                 }
-                className={`mt-4 grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors ${
+                className={`mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors lg:mt-4 lg:h-6 lg:w-6 ${
                   complete
                     ? "border-sage bg-sage text-paper"
                     : "border-line-strong text-transparent hover:border-sage hover:text-sage/40"

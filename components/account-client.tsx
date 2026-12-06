@@ -245,7 +245,7 @@ export function AccountClient({ supabaseUrl, supabaseKey }: AccountClientProps) 
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Masitha Bandara"
-              className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-[14px] outline-none focus:border-rust"
+              className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-base outline-none focus:border-rust sm:text-[14px]"
             />
           </div>
         )}
@@ -260,7 +260,7 @@ export function AccountClient({ supabaseUrl, supabaseKey }: AccountClientProps) 
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-[14px] outline-none focus:border-rust"
+            className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-base outline-none focus:border-rust sm:text-[14px]"
           />
         </div>
 
@@ -275,7 +275,7 @@ export function AccountClient({ supabaseUrl, supabaseKey }: AccountClientProps) 
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-[14px] outline-none focus:border-rust"
+            className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-base outline-none focus:border-rust sm:text-[14px]"
           />
         </div>
 

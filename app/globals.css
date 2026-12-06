@@ -181,6 +181,12 @@
   font-size: 0.8125rem;
 }
 
+@media (max-width: 639px) {
+  .btn {
+    min-height: 44px;
+  }
+}
+
 /* ---------- Grain & art ---------- */
 
 .grain {

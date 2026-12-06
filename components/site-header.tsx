@@ -54,7 +54,7 @@ export function SiteHeader({ supabaseUrl = "", supabaseKey = "" }: SiteHeaderPro
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-xl">
-      <div className="shell flex h-16 items-center justify-between gap-4">
+      <div className="shell flex h-16 items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
           className="group flex items-center gap-2.5"
@@ -96,7 +96,7 @@ export function SiteHeader({ supabaseUrl = "", supabaseKey = "" }: SiteHeaderPro
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
           {user ? (
             <Link
@@ -166,7 +166,7 @@ export function SiteHeader({ supabaseUrl = "", supabaseKey = "" }: SiteHeaderPro
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="grid h-9 w-9 place-items-center rounded-full border border-line text-ink md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line text-ink md:hidden"
           >
             {open ? <Close className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -203,6 +203,33 @@ export function SiteHeader({ supabaseUrl = "", supabaseKey = "" }: SiteHeaderPro
               Subscribe on YouTube
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
+            {user ? (
+              <Link
+                href="/account"
+                onClick={() => setOpen(false)}
+                className="btn btn-outline btn-sm mt-2 justify-center"
+              >
+                Open your account
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            ) : (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link
+                  href="/account"
+                  onClick={() => setOpen(false)}
+                  className="btn btn-outline btn-sm justify-center"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/account?mode=signup"
+                  onClick={() => setOpen(false)}
+                  className="btn btn-outline btn-sm justify-center"
+                >
+                  Sign up
+                </Link>
+              </div>
+            )}
           </nav>
         </div>
       ) : null}
