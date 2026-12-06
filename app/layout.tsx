@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Noto_Sans_Sinhala, Plus_Jakarta_Sans } from "nex
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ChristmasEffects } from "@/components/christmas-effects";
 import { site } from "@/lib/content";
 
 const inter = Inter({
@@ -129,6 +130,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-dvh flex-col bg-paper text-ink antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ChristmasEffects />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"

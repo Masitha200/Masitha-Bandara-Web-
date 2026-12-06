@@ -28,7 +28,6 @@ export function AccountClient({ supabaseUrl, supabaseKey }: AccountClientProps) 
 
   useEffect(() => {
     if (!supabase) {
-      setLoading(false);
       return;
     }
 
