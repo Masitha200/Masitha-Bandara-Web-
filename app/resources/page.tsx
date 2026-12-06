@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Download } from "@/components/icons";
+import { ResourcePreview } from "@/components/resource-preview";
 import { resources } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -53,7 +54,7 @@ export default function ResourcesPage() {
                 {resource.description}
               </p>
 
-              <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
                 <a
                   href={resource.file}
                   download
@@ -62,15 +63,12 @@ export default function ResourcesPage() {
                   <Download className="h-3.5 w-3.5" />
                   Download
                 </a>
-                <a
-                  href={resource.file}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink"
-                >
-                  Preview
-                  <ArrowUpRight className="h-3 w-3" />
-                </a>
+                <ResourcePreview
+                  file={resource.file}
+                  format={resource.type}
+                  slug={resource.slug}
+                  title={resource.title}
+                />
               </div>
             </div>
           ))}
@@ -91,7 +89,10 @@ export default function ResourcesPage() {
               probably helps fifty.
             </p>
           </div>
-          <Link href="/contact" className="btn btn-primary btn-sm mt-5 shrink-0 md:mt-0">
+          <Link
+            href="/contact"
+            className="btn btn-primary btn-sm mt-5 shrink-0 md:mt-0"
+          >
             Request a resource
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>

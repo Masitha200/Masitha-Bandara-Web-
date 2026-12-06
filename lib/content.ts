@@ -159,7 +159,7 @@ export const resources = [
       "A semantic, responsive page shell with fluid type, a grid layout and accessible defaults.",
     file: "/resources/page-template.html",
     type: "HTML",
-    size: "4 KB",
+    size: "7 KB",
     accent: "gold" as Accent,
   },
   {
@@ -189,7 +189,7 @@ export const resources = [
       "Extensions, settings and keybindings for Python and web development without extension bloat.",
     file: "/resources/vscode-setup.md",
     type: "Markdown",
-    size: "2 KB",
+    size: "3 KB",
     accent: "ocean" as Accent,
   },
   {
