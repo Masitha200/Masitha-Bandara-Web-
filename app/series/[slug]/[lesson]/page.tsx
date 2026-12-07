@@ -12,6 +12,7 @@ import {
 import { CodeBlock } from "@/components/code-block";
 import { LessonComplete } from "@/components/lesson-list";
 import { LessonNotes } from "@/components/lesson-notes";
+import { LessonTabs } from "@/components/lesson-tabs";
 import { ReadingProgress } from "@/components/reading-progress";
 import { getLessonNotes } from "@/lib/notes-server";
 import { getLesson, getSeries, series, site } from "@/lib/content";
@@ -202,81 +203,85 @@ export default async function LessonPage({ params }: Props) {
             </a>
           )}
 
-          <div className="mt-10 grid gap-10 md:grid-cols-[1fr_15rem]">
-            <div>
-              <h2 className="text-[1.6rem] leading-tight">In this lesson</h2>
-              <ul className="mt-4 space-y-3.5">
-                {lesson.takeaways.map((takeaway) => (
-                  <li key={takeaway} className="flex items-start gap-3">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-sage/40 bg-sage/10 text-sage">
-                      <Check className="h-3 w-3" />
-                    </span>
-                    <span className="text-[14.5px] leading-relaxed text-ink/85">
-                      {takeaway}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+          <LessonTabs
+            noteCount={notes.blocks.length}
+            overview={
+              <div className="mt-9 grid gap-10 md:grid-cols-[1fr_15rem]">
+                <div>
+                  <h2 className="text-[1.6rem] leading-tight">In this lesson</h2>
+                  <ul className="mt-4 space-y-3.5">
+                    {lesson.takeaways.map((takeaway) => (
+                      <li key={takeaway} className="flex items-start gap-3">
+                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-sage/40 bg-sage/10 text-sage">
+                          <Check className="h-3 w-3" />
+                        </span>
+                        <span className="text-[14.5px] leading-relaxed text-ink/85">
+                          {takeaway}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
 
-              {lesson.code ? (
-                <div className="mt-10">
-                  <div className="mb-3 flex items-end justify-between gap-4">
-                    <h2 className="text-[1.5rem] leading-tight">
-                      Code from this lesson
-                    </h2>
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                      {lesson.code.language}
-                    </span>
+                  {lesson.code ? (
+                    <div className="mt-10">
+                      <div className="mb-3 flex items-end justify-between gap-4">
+                        <h2 className="text-[1.5rem] leading-tight">
+                          Code from this lesson
+                        </h2>
+                        <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">
+                          {lesson.code.language}
+                        </span>
+                      </div>
+                      <CodeBlock
+                        code={lesson.code.body}
+                        language={lesson.code.language}
+                        label={lesson.code.label}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+
+                <aside className="h-fit space-y-4">
+                  <div className="card p-5">
+                    <p className="eyebrow">
+                      <span className="tick" />
+                      Lesson status
+                    </p>
+                    <div className="mt-4">
+                      <LessonComplete
+                        seriesSlug={parent.slug}
+                        lessonSlug={lesson.slug}
+                      />
+                    </div>
+                    <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
+                      Progress is saved in this browser only. No account, no
+                      tracking.
+                    </p>
                   </div>
-                  <CodeBlock
-                    code={lesson.code.body}
-                    language={lesson.code.language}
-                    label={lesson.code.label}
-                  />
-                </div>
-              ) : null}
-            </div>
 
-            <aside className="h-fit space-y-4">
-              <div className="card p-5">
-                <p className="eyebrow">
-                  <span className="tick" />
-                  Lesson status
-                </p>
-                <div className="mt-4">
-                  <LessonComplete
-                    seriesSlug={parent.slug}
-                    lessonSlug={lesson.slug}
-                  />
-                </div>
-                <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-                  Progress is saved in this browser only. No account, no
-                  tracking.
-                </p>
+                  <div className="rounded-2xl border border-line bg-paper-deep/50 p-5">
+                    <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">
+                      In this series
+                    </p>
+                    <p className="mt-2 text-[14px] font-medium leading-snug">
+                      {parent.title}
+                    </p>
+                    <p className="mt-1 text-[12px] text-muted">
+                      {parent.lessons.length} lessons · {parent.level}
+                    </p>
+                    <Link
+                      href={`/series/${parent.slug}`}
+                      className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-rust"
+                    >
+                      View curriculum
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </aside>
               </div>
-
-              <div className="rounded-2xl border border-line bg-paper-deep/50 p-5">
-                <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">
-                  In this series
-                </p>
-                <p className="mt-2 text-[14px] font-medium leading-snug">
-                  {parent.title}
-                </p>
-                <p className="mt-1 text-[12px] text-muted">
-                  {parent.lessons.length} lessons · {parent.level}
-                </p>
-                <Link
-                  href={`/series/${parent.slug}`}
-                  className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-rust"
-                >
-                  View curriculum
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </aside>
-          </div>
-
-          <LessonNotes blocks={notes.blocks} />
+            }
+            notes={<LessonNotes blocks={notes.blocks} />}
+          />
 
           {/* Prev / next */}
           <nav className="mt-14 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
